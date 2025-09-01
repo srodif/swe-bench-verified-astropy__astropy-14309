@@ -1002,3 +1002,29 @@ def test_meta_not_modified(tmp_path):
     t.write(filename)
     assert len(t.meta) == 1
     assert t.meta["comments"] == ["a", "b"]
+
+
+def test_is_fits_with_empty_args():
+    """Test that is_fits function doesn't crash when args is empty.
+    
+    Regression test for issue where is_fits would raise IndexError
+    when trying to identify format of non-FITS files with empty args.
+    """
+    from astropy.io.fits.connect import is_fits
+    
+    # This should not raise IndexError (was the bug)
+    result = is_fits("write", "bububu.ecsv", None)
+    assert result is False
+    
+    # FITS files should still be identified correctly
+    result = is_fits("write", "test.fits", None)
+    assert result is True
+    
+    result = is_fits("write", "test.fits.gz", None)
+    assert result is True
+    
+    # When HDU objects are provided in args, they should be detected
+    from astropy.io.fits import HDUList
+    hdu = HDUList()
+    result = is_fits("write", "non_fits.ecsv", None, hdu)
+    assert result is True
